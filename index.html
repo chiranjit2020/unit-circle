@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interactive Unit Circle</title>
     <style>
+      *{
+        box-sizing: border-box;
+        padding: 0;
+        margin: 0;
+      }
         body {
             font-family: 'Arial', sans-serif;
             margin: 0;
@@ -51,6 +56,8 @@
             border-radius: 15px;
             cursor: crosshair;
             transition: box-shadow 0.3s ease;
+            max-width: 100%;
+            height: auto;
         }
         
         canvas:hover {
@@ -63,6 +70,81 @@
             padding: 25px;
             border-radius: 15px;
             border: 1px solid #e9ecef;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 1.6em;
+                margin-bottom: 20px;
+            }
+            
+            .main-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .canvas-container {
+                order: 2;
+            }
+            
+            .controls {
+                order: 1;
+                width: 100%;
+                padding: 20px;
+            }
+            
+            canvas {
+                width: 100%;
+                max-width: 350px;
+            }
+            
+            .preset-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .legend {
+                margin-top: 15px;
+                padding: 12px;
+            }
+            
+            .instructions {
+                font-size: 0.8em;
+                margin-top: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+                margin: 5px;
+            }
+            
+            h1 {
+                font-size: 1.4em;
+            }
+            
+            .controls {
+                padding: 15px;
+            }
+            
+            canvas {
+                max-width: 280px;
+            }
+            
+            .preset-buttons {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+            
+            .preset-btn {
+                padding: 10px 8px;
+                font-size: 0.8em;
+            }
         }
         
         .control-group {
@@ -375,17 +457,34 @@
         // Event listeners
         angleSlider.addEventListener('input', updateAngle);
         
-        // Click on canvas to set angle
-        canvas.addEventListener('click', function(event) {
+        // Handle both mouse and touch events for canvas interaction
+        function getEventPosition(event) {
             const rect = canvas.getBoundingClientRect();
-            const x = event.clientX - rect.left - centerX;
-            const y = centerY - (event.clientY - rect.top); // Flip Y coordinate
+            const clientX = event.clientX || (event.touches && event.touches[0].clientX);
+            const clientY = event.clientY || (event.touches && event.touches[0].clientY);
+            
+            const x = clientX - rect.left - centerX;
+            const y = centerY - (clientY - rect.top);
+            
+            return { x, y };
+        }
+        
+        function handleCanvasInteraction(event) {
+            event.preventDefault(); // Prevent scrolling on touch
+            const { x, y } = getEventPosition(event);
             
             let angle = Math.atan2(y, x) * (180 / Math.PI);
             if (angle < 0) angle += 360;
             
             setAngle(Math.round(angle));
-        });
+        }
+        
+        // Mouse events
+        canvas.addEventListener('click', handleCanvasInteraction);
+        
+        // Touch events for mobile
+        canvas.addEventListener('touchstart', handleCanvasInteraction, { passive: false });
+        canvas.addEventListener('touchmove', handleCanvasInteraction, { passive: false });
         
         // Initial draw
         updateAngle();
