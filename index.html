@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Unit Circle</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+        
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+        
+        canvas {
+            border: 2px solid #34495e;
+            border-radius: 15px;
+            cursor: crosshair;
+            transition: box-shadow 0.3s ease;
+        }
+        
+        canvas:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .controls {
+            width: 280px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .control-group h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .angle-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        
+        .angle-display {
+            min-width: 60px;
+            text-align: center;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .values-display {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        
+        .value-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        .value-label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .value-number {
+            font-family: 'Courier New', monospace;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .preset-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+        
+        .preset-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+        
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 3px;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+        
+        .instructions {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-top: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Interactive Unit Circle Explorer</h1>
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="circleCanvas" width="400" height="400"></canvas>
+            </div>
+            <div class="controls">
+                <div class="control-group">
+                    <h3>Angle Control</h3>
+                    <div class="angle-input">
+                        <input type="range" id="angleSlider" min="0" max="360" value="45">
+                        <span class="angle-display" id="angleDisplay">45°</span>
+                    </div>
+                    <div class="preset-buttons">
+                        <button class="preset-btn" onclick="setAngle(0)">0°</button>
+                        <button class="preset-btn" onclick="setAngle(30)">30°</button>
+                        <button class="preset-btn" onclick="setAngle(45)">45°</button>
+                        <button class="preset-btn" onclick="setAngle(60)">60°</button>
+                        <button class="preset-btn" onclick="setAngle(90)">90°</button>
+                        <button class="preset-btn" onclick="setAngle(180)">180°</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>Trigonometric Values</h3>
+                    <div class="values-display">
+                        <div class="value-row">
+                            <span class="value-label">cos(θ):</span>
+                            <span class="value-number" id="cosValue">0.707</span>
+                        </div>
+                        <div class="value-row">
+                            <span class="value-label">sin(θ):</span>
+                            <span class="value-number" id="sinValue">0.707</span>
+                        </div>
+                        <div class="value-row">
+                            <span class="value-label">tan(θ):</span>
+                            <span class="value-number" id="tanValue">1.000</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <h3>Legend</h3>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e74c3c;"></div>
+                        <span>Radius (hypotenuse)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #3498db;"></div>
+                        <span>cos(θ) - horizontal shadow</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2ecc71;"></div>
+                        <span>sin(θ) - vertical shadow</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="instructions">
+            Move the slider, click preset angles, or click on the circle to explore trigonometry!
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('circleCanvas');
+        const ctx = canvas.getContext('2d');
+        const angleSlider = document.getElementById('angleSlider');
+        const angleDisplay = document.getElementById('angleDisplay');
+        const cosValue = document.getElementById('cosValue');
+        const sinValue = document.getElementById('sinValue');
+        const tanValue = document.getElementById('tanValue');
+        
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = 150;
+        
+        function drawUnitCircle(angle) {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw coordinate axes
+            ctx.strokeStyle = '#bdc3c7';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            
+            // X-axis
+            ctx.beginPath();
+            ctx.moveTo(50, centerY);
+            ctx.lineTo(canvas.width - 50, centerY);
+            ctx.stroke();
+            
+            // Y-axis
+            ctx.beginPath();
+            ctx.moveTo(centerX, 50);
+            ctx.lineTo(centerX, canvas.height - 50);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+            
+            // Draw unit circle
+            ctx.strokeStyle = '#34495e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // Convert angle to radians
+            const theta = (angle * Math.PI) / 180;
+            const cos = Math.cos(theta);
+            const sin = Math.sin(theta);
+            
+            // Calculate point on circle
+            const x = centerX + radius * cos;
+            const y = centerY - radius * sin; // Negative because canvas Y increases downward
+            
+            // Draw radius line
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            
+            // Draw cosine shadow (horizontal)
+            ctx.strokeStyle = '#3498db';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 4]);
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(x, centerY);
+            ctx.stroke();
+            
+            // Draw sine shadow (vertical)
+            ctx.strokeStyle = '#2ecc71';
+            ctx.beginPath();
+            ctx.moveTo(x, centerY);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+            
+            // Draw point on circle
+            ctx.fillStyle = '#e74c3c';
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Add labels
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 12px Arial';
+            
+            // Cosine label
+            if (Math.abs(cos) > 0.1) {
+                ctx.fillStyle = '#3498db';
+                ctx.fillText(`cos(${angle}°) = ${cos.toFixed(3)}`, centerX + (radius * cos / 2) - 40, centerY + 25);
+            }
+            
+            // Sine label
+            if (Math.abs(sin) > 0.1) {
+                ctx.fillStyle = '#2ecc71';
+                const labelX = x + (cos > 0 ? 10 : -80);
+                ctx.fillText(`sin(${angle}°) = ${sin.toFixed(3)}`, labelX, centerY - (radius * sin / 2) + 5);
+            }
+            
+            // Update value displays
+            cosValue.textContent = cos.toFixed(3);
+            sinValue.textContent = sin.toFixed(3);
+            tanValue.textContent = (Math.abs(cos) < 0.001) ? '∞' : (sin / cos).toFixed(3);
+        }
+        
+        function updateAngle() {
+            const angle = parseInt(angleSlider.value);
+            angleDisplay.textContent = angle + '°';
+            drawUnitCircle(angle);
+        }
+        
+        function setAngle(angle) {
+            angleSlider.value = angle;
+            updateAngle();
+        }
+        
+        // Event listeners
+        angleSlider.addEventListener('input', updateAngle);
+        
+        // Click on canvas to set angle
+        canvas.addEventListener('click', function(event) {
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left - centerX;
+            const y = centerY - (event.clientY - rect.top); // Flip Y coordinate
+            
+            let angle = Math.atan2(y, x) * (180 / Math.PI);
+            if (angle < 0) angle += 360;
+            
+            setAngle(Math.round(angle));
+        });
+        
+        // Initial draw
+        updateAngle();
+        
+        // Add smooth animation on load
+        let currentAngle = 0;
+        const targetAngle = 45;
+        
+        function animateToStart() {
+            if (currentAngle < targetAngle) {
+                currentAngle += 2;
+                angleSlider.value = currentAngle;
+                updateAngle();
+                requestAnimationFrame(animateToStart);
+            }
+        }
+        
+        setTimeout(animateToStart, 500);
+    </script>
+</body>
+</html>
